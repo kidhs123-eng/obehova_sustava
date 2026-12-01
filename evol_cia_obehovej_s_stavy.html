@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evolúcia obehovej sústavy | Interaktívna učebná pomôcka</title>
+    <!-- Načítanie Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            background-image:
+                radial-gradient(at 15% 15%, rgba(239, 68, 68, 0.08) 0px, transparent 50%),
+                radial-gradient(at 85% 20%, rgba(59, 130, 246, 0.08) 0px, transparent 50%),
+                radial-gradient(at 50% 90%, rgba(168, 85, 247, 0.06) 0px, transparent 50%);
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        /* Sklenené tmavé karty */
+        .glass-card {
+            background: rgba(17, 24, 39, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.55);
+        }
+
+        .glass-subcard {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        /* Pulzovanie srdca v SVG */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.06); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+        }
+
+        .heart-pulse {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: heartbeat 1.6s infinite ease-in-out;
+        }
+
+        .heart-pulse-fast {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: heartbeat 0.95s infinite ease-in-out;
+        }
+
+        /* Animácia prúdenia krvi v cievach */
+        @keyframes flowDash {
+            to {
+                stroke-dashoffset: -36;
+            }
+        }
+
+        @keyframes flowDashReverse {
+            to {
+                stroke-dashoffset: 36;
+            }
+        }
+
+        .blood-flow {
+            stroke-dasharray: 8 10;
+            animation: flowDash 1.1s linear infinite;
+        }
+
+        .blood-flow-reverse {
+            stroke-dasharray: 8 10;
+            animation: flowDashReverse 1.1s linear infinite;
+        }
+
+        /* Vlastný scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
+
+    <!-- Horná navigačná lišta -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0b0f19]/85 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <!-- Logo a názov -->
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-red-600 shadow-lg shadow-rose-500/25 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-white heart-pulse" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                                Evolúcia obehovej sústavy
+                            </h1>
+                            <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+                                Biológia
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-400">Interaktívny sprievodca fylogenézou srdca a cievnej sústavy živočíchov</p>
+                    </div>
+                </div>
+
+                <!-- Navigácia: Iba 2 záložky (Fylogenéza a Rýchly kvíz) -->
+                <nav class="flex gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800" role="tablist">
+                    <button id="tab-btn-guide" onclick="switchTab('guide')" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 bg-gradient-to-r from-rose-500 to-red-600 text-white shadow-md shadow-rose-500/20">
+                        <span>🧬</span>
+                        <span>Fylogenéza</span>
+                    </button>
+                    <button id="tab-btn-quiz" onclick="switchTab('quiz')" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/70">
+                        <span>🏆</span>
+                        <span>Rýchly kvíz</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hlavný obsah aplikácie -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ===================================================================== -->
+        <!-- ZÁLOŽKA 1: INTERAKTÍVNY SPRIEVODCA FYLOGENÉZOU                         -->
+        <!-- ===================================================================== -->
+        <section id="section-guide" class="space-y-6">
+            <!-- Výber evolučného stupňa -->
+            <div id="stage-selector" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                <!-- Dynamicky generované tlačidlá -->
+            </div>
+
+            <!-- Hlavná karta schémy a odborného popisu -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Ľavá časť: Animovaná SVG schéma -->
+                <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h2 id="diagram-title" class="text-base sm:text-lg font-bold text-white">Schéma obehu</h2>
+                        <span id="diagram-badge" class="px-3 py-1 rounded-full text-xs font-semibold border"></span>
+                    </div>
+
+                    <div id="svg-container" class="flex-grow flex items-center justify-center bg-slate-950/60 rounded-2xl p-3 sm:p-4 border border-slate-800/80 min-h-[260px]">
+                        <!-- SVG schéma -->
+                    </div>
+
+                    <!-- Legenda farieb krvi -->
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+                        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Okysličená</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Odkysličená</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>Zmiešaná</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Hemolymfa</span>
+                        </div>
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button onclick="prevStage()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition">← Predošlý</button>
+                            <span id="stage-counter" class="text-slate-400 font-mono px-1">1 / 6</span>
+                            <button onclick="nextStage()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition">Ďalší →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pravá časť: Odborná karta -->
+                <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span id="info-icon" class="text-3xl sm:text-4xl">🐝</span>
+                            <div>
+                                <span id="info-group-tag" class="text-xs font-bold uppercase tracking-wider text-rose-400"></span>
+                                <h3 id="info-title" class="text-xl sm:text-2xl font-extrabold text-white leading-tight"></h3>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 mt-4">
+                            <div class="glass-subcard rounded-2xl p-3.5">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Typ cievnej sústavy</div>
+                                <div id="info-system-type" class="text-sm font-bold text-white"></div>
+                            </div>
+                            <div class="glass-subcard rounded-2xl p-3.5">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Stavba srdca</div>
+                                <div id="info-heart" class="text-sm font-medium text-slate-200"></div>
+                            </div>
+                            <div class="glass-subcard rounded-2xl p-3.5">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Krvné obehy</div>
+                                <div id="info-circuits" class="text-sm font-medium text-slate-200"></div>
+                            </div>
+                            <div class="glass-subcard rounded-2xl p-3.5">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Telová tekutina</div>
+                                <div id="info-fluid" class="text-sm font-medium text-slate-200"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/25">
+                        <div class="text-xs font-bold uppercase tracking-wider text-rose-300 mb-1">Kľúčové znaky a zástupcovia</div>
+                        <p id="info-advantage" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ZÁLOŽKA 2: RÝCHLY KVÍZ (8 NÁHODNÝCH OTÁZOK Z BANKY)                   -->
+        <!-- ===================================================================== -->
+        <section id="section-quiz" class="hidden max-w-3xl mx-auto">
+            <div id="quiz-card" class="glass-card rounded-3xl p-6 sm:p-8">
+                <!-- Priebeh kvízu -->
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <span id="quiz-progress-text" class="text-xs font-bold uppercase tracking-wider text-rose-400">Otázka 1 z 8</span>
+                    <span id="quiz-score-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700">
+                        Skóre: 0 / 8
+                    </span>
+                </div>
+
+                <!-- Progress bar -->
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-6">
+                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-300" style="width: 12.5%"></div>
+                </div>
+
+                <!-- Otázka -->
+                <h2 id="quiz-question" class="text-lg sm:text-2xl font-bold text-white leading-snug mb-6">
+                    Načítavam otázku...
+                </h2>
+
+                <!-- Možnosti odpovede -->
+                <div id="quiz-options" class="space-y-3">
+                    <!-- Dynamicky generované možnosti -->
+                </div>
+
+                <!-- Biologické vysvetlenie po odpovedi -->
+                <div id="quiz-explanation" class="hidden mt-6 p-4 rounded-2xl bg-slate-800/90 border border-slate-700 text-sm text-slate-200 leading-relaxed">
+                </div>
+
+                <!-- Tlačidlo Ďalej -->
+                <div class="mt-6 flex justify-end">
+                    <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm transition shadow-lg shadow-rose-500/25">
+                        Pokračovať →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Záverečná výsledková karta kvízu -->
+            <div id="quiz-result-card" class="hidden glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="text-center space-y-4">
+                    <div id="quiz-result-emoji" class="text-6xl">🎓</div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Kvíz dokončený!</h2>
+                    <div class="space-y-2">
+                        <p id="quiz-result-score" class="text-lg sm:text-xl font-bold text-emerald-400">
+                            Správne odpovede: 8 z 8 (100 %)
+                        </p>
+                        <div id="quiz-grade-badge" class="inline-block px-4 py-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-sm sm:text-base">
+                            Hodnotenie: 10 / 10 bodov
+                        </div>
+                    </div>
+                    <p id="quiz-result-message" class="text-slate-300 max-w-lg mx-auto text-sm sm:text-base leading-relaxed">
+                        Výborná práca! Ovládaš fylogenézu obehovej sústavy na jednotku.
+                    </p>
+                    <div class="pt-2 flex flex-wrap justify-center gap-3">
+                        <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm transition shadow-lg shadow-rose-500/25">
+                            Spustiť kvíz znova
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Prehľad odpovedí (zhrnutie) -->
+                <div class="pt-5 border-t border-slate-800">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">Prehľad tvojich odpovedí</h3>
+                    <div id="quiz-review-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                        <!-- Dynamicky generované zhrnutie -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pätička -->
+    <footer class="border-t border-slate-800/80 bg-[#0b0f19]/90 py-4 px-4 text-center text-xs text-slate-500">
+        <span>Interaktívna učebná pomôcka z biológie • </span>
+        <span class="text-slate-300 font-medium">Fylogenéza obehovej sústavy živočíchov</span>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIKA APLIKÁCIE                                           -->
+    <!-- ===================================================================== -->
+    <script>
+        // -------------------------------------------------------------------------
+        // 1. DÁTA PRE INTERAKTÍVNEHO SPRIEVODCU (FYLOGENÉZA)
+        // -------------------------------------------------------------------------
+        const evolutionaryStages = [
+            {
+                id: 'arthropods',
+                shortName: '1. Hmyz',
+                title: 'Článkonožce / Hmyz (Insecta)',
+                groupTag: 'Bezstavovce • Otvorená sústava',
+                icon: '🐝',
+                systemType: 'Otvorená cievna sústava',
+                badgeText: 'Otvorená • Hemolymfa',
+                badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+                heart: 'Rúrkovité chrbtové srdce s bočnými otvormi (ostiami)',
+                circuits: 'Voľný rozlev do telovej dutiny (mixocel)',
+                fluid: 'Hemolymfa (krvomiazga) – neprenáša O₂',
+                advantage: 'Hemolymfa sa z prednej aorty voľne vylieva medzi vnútorné orgány v telovej dutine (mixocel) a cez ostie sa nasáva späť do srdca. Dýchacie plyny u hmyzu rozvádzajú vzdušnice (tracheje) priamo k bunkám. Zástupcovia: včela medonosná, chrúst, kobylka.',
+                svg: `
+                    <svg viewBox="0 0 600 320" class="w-full h-auto max-h-[360px]">
+                        <!-- Telová dutina (mixocel) -->
+                        <rect x="38" y="28" width="524" height="256" rx="52" fill="rgba(245, 158, 11, 0.08)" stroke="#f59e0b" stroke-width="2" stroke-dasharray="7 5"/>
+                        <text x="300" y="54" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">TELOVÁ DUTINA (MIXOCEL) – voľne rozliata hemolymfa</text>
+
+                        <!-- Chrbtové rúrkovité srdce -->
+                        <g class="heart-pulse">
+                            <rect x="145" y="88" width="310" height="44" rx="22" fill="rgba(245, 158, 11, 0.25)" stroke="#f59e0b" stroke-width="2.5"/>
+                            <text x="300" y="115" text-anchor="middle" fill="#fef3c7" font-size="13" font-weight="700">Rúrkovité chrbtové srdce (ostie)</text>
+                        </g>
+
+                        <!-- Predná aorta -->
+                        <path d="M 145 110 L 82 110 Q 64 110 64 142 L 64 198" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M 145 110 L 82 110 Q 64 110 64 142 L 64 198" fill="none" stroke="#fef08a" stroke-width="2.5" class="blood-flow"/>
+
+                        <!-- Voľný návrat hemolymfy do ostií -->
+                        <path d="M 85 225 Q 300 262 515 212 Q 534 158 462 118" fill="none" stroke="#d97706" stroke-width="3.5" class="blood-flow"/>
+                        <path d="M 220 224 L 220 135" fill="none" stroke="#f59e0b" stroke-width="2.5" class="blood-flow"/>
+                        <path d="M 300 230 L 300 135" fill="none" stroke="#f59e0b" stroke-width="2.5" class="blood-flow"/>
+                        <path d="M 380 224 L 380 135" fill="none" stroke="#f59e0b" stroke-width="2.5" class="blood-flow"/>
+
+                        <!-- Orgány -->
+                        <rect x="120" y="180" width="115" height="38" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                        <text x="177" y="203" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="600">Tráviaca sústava</text>
+
+                        <rect x="252" y="180" width="96" height="38" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                        <text x="300" y="203" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="600">Svalstvo</text>
+
+                        <rect x="365" y="180" width="120" height="38" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                        <text x="425" y="203" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="600">Malpighiho rúrky</text>
+
+                        <text x="300" y="270" text-anchor="middle" fill="#fcd34d" font-size="11.5" font-weight="600">Poznámka: Kyslík prúdi samostatne vzdušnicami (trachejami)</text>
+                    </svg>
+                `
+            },
+            {
+                id: 'annelids',
+                shortName: '2. Obrúčkavce',
+                title: 'Obrúčkavce (Annelida)',
+                groupTag: 'Bezstavovce • Prvá zatvorená sústava',
+                icon: '🪱',
+                systemType: 'Zatvorená cievna sústava',
+                badgeText: 'Zatvorená • Pulzujúce cievy',
+                badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+                heart: 'Bez pravého srdca – pohon zabezpečuje pulzujúca chrbtová cieva a bočné spojky („srdiečka“)',
+                circuits: '1 uzavretý okruh (chrbtová a brušná cieva)',
+                fluid: 'Pravá krv (hemoglobín rozpustený v plazme)',
+                advantage: 'Prvý kmeň v evolúcii so zatvorenou cievnou sústavou! Krv prúdi výlučne v cievach pod vyšším tlakom a rýchlejšie zásobuje tkanivá. Dýchanie prebieha celým vlhkým povrchom tela. Zástupcovia: dážďovka zemná, pijavica lekárska.',
+                svg: `
+                    <svg viewBox="0 0 600 320" class="w-full h-auto max-h-[360px]">
+                        <!-- Kožné dýchanie -->
+                        <rect x="70" y="20" width="460" height="38" rx="12" fill="rgba(56, 189, 248, 0.12)" stroke="#38bdf8" stroke-width="1.5"/>
+                        <text x="300" y="44" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="700">POVRCH TELA (Kožné dýchanie – okysličovanie krvi)</text>
+
+                        <!-- Chrbtová cieva -->
+                        <g class="heart-pulse">
+                            <line x1="110" y1="104" x2="490" y2="104" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+                            <line x1="110" y1="104" x2="490" y2="104" stroke="#fecaca" stroke-width="3" class="blood-flow-reverse"/>
+                        </g>
+                        <text x="300" y="84" text-anchor="middle" fill="#f87171" font-size="12.5" font-weight="700">Chrbtová cieva (pulzuje – tok zozadu dopredu ←)</text>
+
+                        <!-- Brušná cieva -->
+                        <line x1="110" y1="228" x2="490" y2="228" stroke="#3b82f6" stroke-width="8" stroke-linecap="round"/>
+                        <line x1="110" y1="228" x2="490" y2="228" stroke="#bfdbfe" stroke-width="3" class="blood-flow"/>
+                        <text x="300" y="253" text-anchor="middle" fill="#60a5fa" font-size="12.5" font-weight="700">Brušná cieva (tok spredu dozadu →)</text>
+
+                        <!-- Bočné pulzujúce spojky -->
+                        <path d="M 132 104 L 132 228" stroke="#a855f7" stroke-width="6" class="heart-pulse"/>
+                        <path d="M 132 104 L 132 228" stroke="#f3e8ff" stroke-width="2" class="blood-flow"/>
+
+                        <path d="M 186 104 L 186 228" stroke="#a855f7" stroke-width="6" class="heart-pulse"/>
+                        <path d="M 186 104 L 186 228" stroke="#f3e8ff" stroke-width="2" class="blood-flow"/>
+                        <text x="160" y="284" text-anchor="middle" fill="#c084fc" font-size="11.5" font-weight="600">Bočné pulzujúce spojky</text>
+
+                        <!-- Vlásočnice v tkanivách -->
+                        <path d="M 320 228 L 320 165 L 430 165 L 430 104" fill="none" stroke="#a855f7" stroke-width="4"/>
+                        <path d="M 320 228 L 320 165 L 430 165 L 430 104" fill="none" stroke="#fecaca" stroke-width="2" class="blood-flow-reverse"/>
+                        <rect x="285" y="147" width="180" height="36" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                        <text x="375" y="169" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="600">Vlásočnice v telových článkoch</text>
+
+                        <!-- Prepojenie s kožou -->
+                        <path d="M 470 228 L 470 58" fill="none" stroke="#3b82f6" stroke-width="3" stroke-dasharray="5 4"/>
+                        <path d="M 240 58 L 240 104" fill="none" stroke="#ef4444" stroke-width="3"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'fish',
+                shortName: '3. Ryby',
+                title: 'Ryby (Pisces)',
+                groupTag: 'Stavovce • Jednoduchý krvný obeh',
+                icon: '🐟',
+                systemType: 'Zatvorená cievna sústava',
+                badgeText: '1P + 1K • 1 krvný obeh',
+                badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+                heart: 'Dvojdielne (venózne): 1 predsieň (P) + 1 komora (K) + žilový splav',
+                circuits: '1 krvný obeh (Srdce → Žiabre → Telo → Srdce)',
+                fluid: 'Krv (v srdci prúdi výlučne ODKYSLIČENÁ krv)',
+                advantage: 'Srdcom rýb preteká len odkysličená krv! Komora ju vytlačí brušnou aortou do žiabier, kde sa okysličí, a odtiaľ prúdi chrbtovou aortou priamo do tela (nižší krvný tlak v tele). Zástupcovia: kapor obyčajný, pstruh potočný, šťuka.',
+                svg: `
+                    <svg viewBox="0 0 600 320" class="w-full h-auto max-h-[360px]">
+                        <!-- Žiabre -->
+                        <rect x="205" y="20" width="190" height="42" rx="12" fill="rgba(56, 189, 248, 0.14)" stroke="#38bdf8" stroke-width="2"/>
+                        <text x="300" y="46" text-anchor="middle" fill="#7dd3fc" font-size="13.5" font-weight="700">ŽIABRE (Okysličenie)</text>
+
+                        <!-- Telo -->
+                        <rect x="195" y="254" width="210" height="42" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+                        <text x="300" y="280" text-anchor="middle" fill="#e2e8f0" font-size="13.5" font-weight="700">TELO (Spotreba O₂)</text>
+
+                        <!-- Komora -> Žiabre (odkysličená, modrá) -->
+                        <path d="M 120 112 L 120 41 L 205 41" fill="none" stroke="#3b82f6" stroke-width="6.5" stroke-linecap="round"/>
+                        <path d="M 120 112 L 120 41 L 205 41" fill="none" stroke="#dbeafe" stroke-width="2.5" class="blood-flow"/>
+
+                        <!-- Žiabre -> Telo (okysličená, červená) -->
+                        <path d="M 395 41 L 490 41 L 490 275 L 405 275" fill="none" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
+                        <path d="M 395 41 L 490 41 L 490 275 L 405 275" fill="none" stroke="#fee2e2" stroke-width="2.5" class="blood-flow"/>
+                        <text x="512" y="160" fill="#f87171" font-size="12" font-weight="700" transform="rotate(90 512 160)" text-anchor="middle">Okysličená krv</text>
+
+                        <!-- Telo -> Predsieň (odkysličená, modrá) -->
+                        <path d="M 195 275 L 120 275 L 120 206" fill="none" stroke="#3b82f6" stroke-width="6.5" stroke-linecap="round"/>
+                        <path d="M 195 275 L 120 275 L 120 206" fill="none" stroke="#dbeafe" stroke-width="2.5" class="blood-flow"/>
+
+                        <!-- Srdce rýb -->
+                        <g class="heart-pulse">
+                            <rect x="52" y="112" width="136" height="94" rx="18" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/>
+                            <line x1="52" y1="159" x2="188" y2="159" stroke="#93c5fd" stroke-width="2"/>
+                            <text x="120" y="141" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">1 Komora (K)</text>
+                            <text x="120" y="185" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">1 Predsieň (P)</text>
+                        </g>
+                        <text x="120" y="227" text-anchor="middle" fill="#60a5fa" font-size="11.5" font-weight="700">V srdci LEN odkysličená krv!</text>
+                    </svg>
+                `
+            },
+            {
+                id: 'amphibians',
+                shortName: '4. Obojživelníky',
+                title: 'Obojživelníky (Amphibia)',
+                groupTag: 'Stavovce • Prechod na súš',
+                icon: '🐸',
+                systemType: 'Zatvorená cievna sústava',
+                badgeText: '2P + 1K • 2 krvné obehy',
+                badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+                heart: 'Trojdielne: 2 predsiene (ľavá + pravá) + 1 spoločná komora',
+                circuits: '2 krvné obehy (malý pľúcny + veľký telový)',
+                fluid: 'Krv (v komore sa okysličená a odkysličená krv mieša)',
+                advantage: 'Prechod na súš priniesol vznik pľúcneho obehu. Do pravej predsiene priteká odkysličená krv z tela, do ľavej okysličená krv z pľúc a kože. V jedinej komore sa však obe krvi čiastočne miešajú (do tela prúdi zmiešaná krv). Zástupcovia: skokan zelený, ropucha obyčajná, salamandra škvrnitá.',
+                svg: `
+                    <svg viewBox="0 0 600 320" class="w-full h-auto max-h-[360px]">
+                        <!-- Pľúca a koža -->
+                        <rect x="205" y="16" width="190" height="40" rx="12" fill="rgba(56, 189, 248, 0.14)" stroke="#38bdf8" stroke-width="2"/>
+                        <text x="300" y="41" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="700">PĽÚCA A VLHKÁ KOŽA</text>
+
+                        <!-- Telo -->
+                        <rect x="205" y="262" width="190" height="40" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+                        <text x="300" y="287" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="700">TELO (Orgány)</text>
+
+                        <!-- Malý obeh: Komora -> Pľúca -->
+                        <path d="M 255 160 L 140 160 L 140 36 L 205 36" fill="none" stroke="#a855f7" stroke-width="5.5"/>
+                        <path d="M 255 160 L 140 160 L 140 36 L 205 36" fill="none" stroke="#f3e8ff" stroke-width="2.5" class="blood-flow"/>
+
+                        <!-- Malý obeh: Pľúca -> Ľavá predsieň -->
+                        <path d="M 395 36 L 455 36 L 455 124 L 388 124" fill="none" stroke="#ef4444" stroke-width="5.5"/>
+                        <path d="M 395 36 L 455 36 L 455 124 L 388 124" fill="none" stroke="#fee2e2" stroke-width="2.5" class="blood-flow"/>
+
+                        <!-- Veľký obeh: Komora -> Telo -->
+                        <path d="M 345 185 L 495 185 L 495 282 L 395 282" fill="none" stroke="#a855f7" stroke-width="5.5"/>
+                        <path d="M 345 185 L 495 185 L 495 282 L 395 282" fill="none" stroke="#f3e8ff" stroke-width="2.5" class="blood-flow"/>
+
+                        <!-- Veľký obeh: Telo -> Pravá predsieň -->
+                        <path d="M 205 282 L 105 282 L 105 124 L 212 124" fill="none" stroke="#3b82f6" stroke-width="5.5"/>
+                        <path d="M 205 282 L 105 282 L 105 124 L 212 124" fill="none" stroke="#dbeafe" stroke-width="2.5" class="blood-flow"/>
+
+                        <!-- 3-dielne srdce -->
+                        <g class="heart-pulse">
+                            <rect x="212" y="100" width="85" height="48" rx="10" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/>
+                            <text x="254" y="129" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">PP (O₂⁻)</text>
+
+                            <rect x="303" y="100" width="85" height="48" rx="10" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+                            <text x="345" y="129" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">ĽP (O₂⁺)</text>
+
+                            <path d="M 212 152 L 388 152 L 358 216 Q 300 232 242 216 Z" fill="#7e22ce" stroke="#d8b4fe" stroke-width="2.5"/>
+                            <text x="300" y="186" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">1 Komora (Zmiešaná krv)</text>
+                        </g>
+                    </svg>
+                `
+            },
+            {
+                id: 'reptiles',
+                shortName: '5. Plazy',
+                title: 'Plazy (Reptilia)',
+                groupTag: 'Stavovce • Neúplná priehradka',
+                icon: '🦎',
+                systemType: 'Zatvorená cievna sústava',
+                badgeText: '2P + 1K (neúplná priehradka)',
+                badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+                heart: '2 predsiene + 1 komora rozdelená NEÚPLNOU priehradkou (krokodíly majú úplnú)',
+                circuits: '2 krvné obehy (malý pľúcny + veľký telový)',
+                fluid: 'Krv (výrazne obmedzené miešanie v komore)',
+                advantage: 'Neúplná komorová priehradka zlepšuje oddelenie okysličenej a odkysličenej krvi oproti obojživelníkom. Výnimkou sú krokodíly, ktoré majú komoru rozdelenú úplne (štvordielne srdce), no krv sa mierne mieša mimo srdca cez Panizzov otvor medzi aortami. Zástupcovia: jašterica krátkohlavá, užovka, korytnačka, krokodíl.',
+                svg: `
+                    <svg viewBox="0 0 600 320" class="w-full h-auto max-h-[360px]">
+                        <!-- Pľúca -->
+                        <rect x="215" y="14" width="170" height="38" rx="12" fill="rgba(56, 189, 248, 0.14)" stroke="#38bdf8" stroke-width="2"/>
+                        <text x="300" y="38" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="700">PĽÚCA</text>
+
+                        <!-- Telo -->
+                        <rect x="215" y="254" width="170" height="38" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+                        <text x="300" y="278" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="700">TELO</text>
+
+                        <!-- Cievy -->
+                        <path d="M 245 165 L 140 165 L 140 33 L 215 33" fill="none" stroke="#3b82f6" stroke-width="5.5"/>
+                        <path d="M 245 165 L 140 165 L 140 33 L 215 33" fill="none" stroke="#dbeafe" stroke-width="2.5" class="blood-flow"/>
+
+                        <path d="M 385 33 L 455 33 L 455 113 L 390 113" fill="none" stroke="#ef4444" stroke-width="5.5"/>
+                        <path d="M 385 33 L 455 33 L 455 113 L 390 113" fill="none" stroke="#fee2e2" stroke-width="2.5" class="blood-flow"/>
+
+                        <path d="M 355 175 L 495 175 L 495 273 L 385 273" fill="none" stroke="#a855f7" stroke-width="5.5"/>
+                        <path d="M 355 175 L 495 175 L 495 273 L 385 273" fill="none" stroke="#f3e8ff" stroke-width="2.5" class="blood-flow"/>
+
+                        <path d="M 215 273 L 105 273 L 105 113 L 210 113" fill="none" stroke="#3b82f6" stroke-width="5.5"/>
+                        <path d="M 215 273 L 105 273 L 105 113 L 210 113" fill="none" stroke="#dbeafe" stroke-width="2.5" class="blood-flow"/>
+
+                        <!-- Srdce plazov -->
+                        <g class="heart-pulse">
+                            <rect x="210" y="90" width="86" height="46" rx="10" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/>
+                            <text x="253" y="118" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">PP</text>
+
+                            <rect x="304" y="90" width="86" height="46" rx="10" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+                            <text x="347" y="118" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">ĽP</text>
+
+                            <path d="M 210 140 L 390 140 L 362 214 Q 300 228 238 214 Z" fill="#7e22ce" stroke="#d8b4fe" stroke-width="2.5"/>
+                            <!-- Neúplná priehradka -->
+                            <line x1="300" y1="220" x2="300" y2="165" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/>
+                            <text x="300" y="156" text-anchor="middle" fill="#fde047" font-size="10.5" font-weight="700">Neúplná priehradka</text>
+                        </g>
+
+                        <text x="300" y="311" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-weight="600">Výnimka: Krokodíly majú úplnú priehradku + Panizzov otvor medzi aortami</text>
+                    </svg>
+                `
+            },
+            {
+                id: 'birds_mammals',
+                shortName: '6. Vtáky & Cicavce',
+                title: 'Vtáky a Cicavce (Aves & Mammalia)',
+                groupTag: 'Stavovce • Vrchol evolúcie (Homoiotermia)',
+                icon: '🦅',
+                systemType: 'Zatvorená cievna sústava',
+                badgeText: '2P + 2K • Úplné oddelenie',
+                badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+                heart: 'Štvordielne: 2 predsiene + 2 komory s ÚPLNOU priehradkou (žiadne miešanie)',
+                circuits: '2 úplne oddelené obehy (malý pľúcny + veľký telový)',
+                fluid: 'Krv (úplne oddelená okysličená a odkysličená krv)',
+                advantage: 'Pravá polovica srdca (PP + PK) obsahuje len odkysličenú krv, ľavá polovica (ĽP + ĽK) len okysličenú krv. Dokonalé okysličenie tkanív umožňuje vysoký metabolizmus a stálu telesnú teplotu (homoiotermiu). U vtákov sa zachoval pravý oblúk aorty, u cicavcov ľavý oblúk aorty. Zástupcovia: orol skalný, holub, človek, pes.',
+                svg: `
+                    <svg viewBox="0 0 600 320" class="w-full h-auto max-h-[360px]">
+                        <!-- Pľúca -->
+                        <rect x="210" y="14" width="180" height="38" rx="12" fill="rgba(56, 189, 248, 0.14)" stroke="#38bdf8" stroke-width="2"/>
+                        <text x="300" y="38" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="700">PĽÚCA (Malý obeh)</text>
+
+                        <!-- Telo -->
+                        <rect x="210" y="264" width="180" height="38" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+                        <text x="300" y="288" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="700">TELO (Veľký obeh)</text>
+
+                        <!-- PK -> Pľúca (modrá) -->
+                        <path d="M 208 180 L 145 180 L 145 33 L 210 33" fill="none" stroke="#3b82f6" stroke-width="6"/>
+                        <path d="M 208 180 L 145 180 L 145 33 L 210 33" fill="none" stroke="#dbeafe" stroke-width="2.5" class="blood-flow"/>
+
+                        <!-- Pľúca -> ĽP (červená) -->
+                        <path d="M 390 33 L 455 33 L 455 114 L 392 114" fill="none" stroke="#ef4444" stroke-width="6"/>
+                        <path d="M 390 33 L 455 33 L 455 114 L 392 114" fill="none" stroke="#fee2e2" stroke-width="2.5" class="blood-flow"/>
+
+                        <!-- ĽK -> Telo (červená) -->
+                        <path d="M 392 180 L 495 180 L 495 283 L 390 283" fill="none" stroke="#ef4444" stroke-width="6"/>
+                        <path d="M 392 180 L 495 180 L 495 283 L 390 283" fill="none" stroke="#fee2e2" stroke-width="2.5" class="blood-flow"/>
+
+                        <!-- Telo -> PP (modrá) -->
+                        <path d="M 210 283 L 105 283 L 105 114 L 208 114" fill="none" stroke="#3b82f6" stroke-width="6"/>
+                        <path d="M 210 283 L 105 283 L 105 114 L 208 114" fill="none" stroke="#dbeafe" stroke-width="2.5" class="blood-flow"/>
+
+                        <!-- 4-dielne srdce -->
+                        <g class="heart-pulse-fast">
+                            <rect x="208" y="90" width="90" height="48" rx="10" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/>
+                            <text x="253" y="119" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">PP</text>
+
+                            <rect x="208" y="142" width="90" height="76" rx="12" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+                            <text x="253" y="185" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">PK</text>
+
+                            <rect x="302" y="90" width="90" height="48" rx="10" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/>
+                            <text x="347" y="119" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">ĽP</text>
+
+                            <rect x="302" y="142" width="90" height="76" rx="12" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+                            <text x="347" y="185" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">ĽK</text>
+
+                            <!-- Úplná priehradka -->
+                            <line x1="300" y1="88" x2="300" y2="220" stroke="#fbbf24" stroke-width="4.5"/>
+                        </g>
+                    </svg>
+                `
+            }
+        ];
+
+        let currentStageIndex = 0;
+
+        function renderStageButtons() {
+            const container = document.getElementById('stage-selector');
+            container.innerHTML = evolutionaryStages.map((stage, idx) => {
+                const isActive = idx === currentStageIndex;
+                return `
+                    <button onclick="selectStage(${idx})"
+                        class="px-3.5 py-3 rounded-2xl text-left transition-all duration-200 border flex flex-col justify-between ${
+                            isActive
+                                ? 'bg-gradient-to-br from-rose-500/25 to-red-600/20 border-rose-500 text-white shadow-lg shadow-rose-500/15'
+                                : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800/80 hover:border-slate-700'
+                        }">
+                        <span class="text-2xl mb-1.5">${stage.icon}</span>
+                        <span class="text-xs sm:text-sm font-bold leading-tight">${stage.shortName}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectStage(index) {
+            currentStageIndex = index;
+            const stage = evolutionaryStages[index];
+
+            renderStageButtons();
+
+            document.getElementById('diagram-title').textContent = `Schéma obehu: ${stage.title}`;
+            const badge = document.getElementById('diagram-badge');
+            badge.textContent = stage.badgeText;
+            badge.className = `px-3 py-1 rounded-full text-xs font-semibold border ${stage.badgeClass}`;
+
+            document.getElementById('svg-container').innerHTML = stage.svg;
+
+            document.getElementById('info-icon').textContent = stage.icon;
+            document.getElementById('info-group-tag').textContent = stage.groupTag;
+            document.getElementById('info-title').textContent = stage.title;
+            document.getElementById('info-system-type').textContent = stage.systemType;
+            document.getElementById('info-heart').textContent = stage.heart;
+            document.getElementById('info-circuits').textContent = stage.circuits;
+            document.getElementById('info-fluid').textContent = stage.fluid;
+            document.getElementById('info-advantage').textContent = stage.advantage;
+            document.getElementById('stage-counter').textContent = `${index + 1} / ${evolutionaryStages.length}`;
+        }
+
+        function prevStage() {
+            const next = (currentStageIndex - 1 + evolutionaryStages.length) % evolutionaryStages.length;
+            selectStage(next);
+        }
+
+        function nextStage() {
+            const next = (currentStageIndex + 1) % evolutionaryStages.length;
+            selectStage(next);
+        }
+
+        // -------------------------------------------------------------------------
+        // 2. BANKA 40 OTÁZOK PRE RÝCHLY KVÍZ + FISHER-YATES PREMIEŠAVANIE
+        // -------------------------------------------------------------------------
+        const questionBank = [
+            {
+                q: 'Ktorý kmeň bezstavovcov má v evolúcii ako prvý ZATVORENÚ cievnu sústavu?',
+                options: [
+                    'Obrúčkavce (napr. dážďovka zemná)',
+                    'Článkonožce (napr. včela medonosná)',
+                    'Mäkkýše (napr. slimák záhradný)',
+                    'Ploskavce (napr. ploskula mliečnobiela)'
+                ],
+                correct: 0,
+                explanation: 'Obrúčkavce majú prvú zatvorenú cievnu sústavu tvorenú chrbtovou a brušnou cievou spojenou bočnými pulzujúcimi spojkami.'
+            },
+            {
+                q: 'Akú funkciu plní hemolymfa (krvomiazga) u hmyzu?',
+                options: [
+                    'Rozvádza živiny, hormóny a splodiny, no neprenáša dýchacie plyny',
+                    'Prenáša kyslík zo žiabier do svalov pomocou hemoglobínu',
+                    'Prúdi výlučne v uzavretých vlásočniciach pod vysokým tlakom',
+                    'Slúži len na udržiavanie stálej telesnej teploty'
+                ],
+                correct: 0,
+                explanation: 'Hmyz dýcha vzdušnicami (trachejami), ktoré vedú kyslík priamo k bunkám. Hemolymfa preto neprenáša dýchacie plyny.'
+            },
+            {
+                q: 'Aká krv preteká srdcom rýb?',
+                options: [
+                    'Len odkysličená (venózna) krv',
+                    'Len okysličená krv',
+                    'Zmiešaná okysličená a odkysličená krv',
+                    'V pravej polovici odkysličená a v ľavej okysličená'
+                ],
+                correct: 0,
+                explanation: 'Ryby majú 1 krvný obeh: odkysličená krv z tela priteká do 1 predsiene, prejde do 1 komory a odtiaľ ide priamo do žiabier.'
+            },
+            {
+                q: 'Z koľkých oddielov sa skladá srdce obojživelníkov (napr. skokana)?',
+                options: [
+                    '2 predsiene a 1 spoločná komora',
+                    '1 predsieň a 1 komora',
+                    '2 predsiene a 2 úplne oddelené komory',
+                    '1 predsieň a 2 komory'
+                ],
+                correct: 0,
+                explanation: 'Obojživelníky majú 2 predsiene (do pravej ide krv z tela, do ľavej z pľúc a kože) a 1 spoločnú komoru, kde sa krv čiastočne mieša.'
+            },
+            {
+                q: 'Čím sa líši srdce krokodílov od ostatných plazov (jašteríc, hadov, korytnačiek)?',
+                options: [
+                    'Krokodíly majú komoru rozdelenú ÚPLNOU priehradkou (a Panizzov otvor medzi aortami)',
+                    'Krokodíly majú otvorenú cievnu sústavu',
+                    'Krokodíly majú len dvojdielne srdce ako ryby',
+                    'Krokodíly nemajú pľúcny krvný obeh'
+                ],
+                correct: 0,
+                explanation: 'Väčšina plazov má v komore neúplnú priehradku, no krokodíly majú už štvordielne srdce s úplnou priehradkou; krv sa mierne mieša až mimo srdca cez Panizzov otvor.'
+            },
+            {
+                q: 'Ktorá časť srdca cicavcov a vtákov obsahuje OKYSLIČENÚ krv?',
+                options: [
+                    'Ľavá predsieň a ľavá komora',
+                    'Pravá predsieň a pravá komora',
+                    'Obe predsiene',
+                    'Obe komory'
+                ],
+                correct: 0,
+                explanation: 'Do ľavej predsiene priteká okysličená krv z pľúc (pľúcnymi žilami) a ľavá komora ju vytláča aortou do celého tela.'
+            },
+            {
+                q: 'Čo umožnilo úplné oddelenie okysličenej a odkysličenej krvi u vtákov a cicavcov?',
+                options: [
+                    'Vysoký metabolizmus a stálu telesnú teplotu (homoiotermiu)',
+                    'Prechod na dýchanie žiabrami',
+                    'Zníženie krvného tlaku v cievach',
+                    'Stratu malého krvného obehu'
+                ],
+                correct: 0,
+                explanation: 'Dokonale okysličená krv dodáva tkanivám maximum kyslíka, čo umožňuje intenzívne bunkové dýchanie, produkciu tepla a stáloteplnosť.'
+            },
+            {
+                q: 'Aký je správny smer prúdenia krvi v malom (pľúcnom) krvnom obehu cicavcov?',
+                options: [
+                    'Pravá komora → pľúcna tepna → pľúca → pľúcne žily → ľavá predsieň',
+                    'Ľavá komora → pľúca → pravá predsieň',
+                    'Pravá predsieň → aorta → pľúca → ľavá komora',
+                    'Ľavá predsieň → pľúca → pravá komora'
+                ],
+                correct: 0,
+                explanation: 'Malý obeh začína v pravej komore (odkysličená krv ide pľúcnou tepnou do pľúc) a končí v ľavej predsieni (okysličená krv sa vracia pľúcnymi žilami).'
+            },
+            {
+                q: 'Ako prebieha transport živín a dýchacích plynov u hubiek (Porifera) a pŕhlivcov (Cnidaria)?',
+                options: [
+                    'Nemajú cievnu sústavu, látky sa prenášajú difúziou z bunky do bunky a prúdením vody',
+                    'Majú otvorenú cievnu sústavu s rúrkovitým chrbtovým srdcom',
+                    'Majú zatvorenú cievnu sústavu s dvoma krvnými obehmi',
+                    'Majú len malý pľúcny krvný obeh'
+                ],
+                correct: 0,
+                explanation: 'Hubky a pŕhlivce nemajú vyvinutú obehovú sústavu; výmena látok prebieha priamo difúziou cez stenu tela a v tráviacej dutine (gastrovaskulárna sústava).'
+            },
+            {
+                q: 'Čo je typické pre telovú tekutinu ploskavcov (Platyhelminthes), napr. ploskuly?',
+                options: [
+                    'Nemajú cievnu sústavu, priestor medzi orgánmi vypĺňa parenchým a miazga (lymfa)',
+                    'Majú štvordielne srdce a červené krvinky',
+                    'Majú chrbtovú a brušnú cievu s hemoglobínom',
+                    'Majú otvorené srdce s ostiami v hlavohrudi'
+                ],
+                correct: 0,
+                explanation: 'Ploskavce nemajú cievnu sústavu. Rozvetvená gastrovaskulárna sústava rozvádza živiny a parenchýmové bunky s medzibunkovou tekutinou zabezpečujú difúziu.'
+            },
+            {
+                q: 'Akým smerom prúdi krv v chrbtovej cieve dážďovky (obrúčkavce)?',
+                options: [
+                    'Zozadu dopredu (chrbtová cieva pulzuje a poháňa krv smerom k prednej časti tela)',
+                    'Spredu dozadu',
+                    'Krv v nej stojí a pohybuje sa len pri plazení',
+                    'Len z ľavej strany na pravú'
+                ],
+                correct: 0,
+                explanation: 'U obrúčkavcov tečie krv v chrbtovej cieve zozadu dopredu, cez bočné pulzujúce spojky prechádza do brušnej cievy a v nej tečie spredu dozadu.'
+            },
+            {
+                q: 'Kde sa nachádza dýchacie farbivo hemoglobín u dážďovky zemnej?',
+                options: [
+                    'Je voľne rozpustený v krvnej plazme (nie v červených krvinkách)',
+                    'Je viazaný výlučne v bezjadrových erytrocytoch',
+                    'Dážďovka nemá žiadne dýchacie farbivo',
+                    'Nachádza sa len v pokožke'
+                ],
+                correct: 0,
+                explanation: 'Obrúčkavce majú pravú krv s hemoglobínom rozpusteným priamo v krvnej plazme, vďaka čomu má ich krv červenú farbu.'
+            },
+            {
+                q: 'Aké dýchacie farbivo (s obsahom medi) sa často vyskytuje v hemolymfe mäkkýšov a kôrovcov?',
+                options: [
+                    'Hemocyanín (po naviazaní kyslíka sfarbuje hemolymfu domodra)',
+                    'Chlorofyl',
+                    'Myoglobín',
+                    'Bilirubín'
+                ],
+                correct: 0,
+                explanation: 'Mäkkýše a kôrovce majú v hemolymfe najčastejšie hemocyanín obsahujúci atómy medi, ktorý v okysličenom stave dodáva tekutine modrastý nádych.'
+            },
+            {
+                q: 'Ktorá skupina mäkkýšov má vďaka aktívnemu dravému spôsobu života takmer úplne ZATVORENÚ cievnu sústavu a prídavné žiabrové srdcia?',
+                options: [
+                    'Hlavonožce (napr. sépia, chobotnica, kalmár)',
+                    'Lastúrniky (napr. škľabka veľká)',
+                    'Ulitníky (napr. slimák záhradný)',
+                    'Chitóny (štítovce)'
+                ],
+                correct: 0,
+                explanation: 'Hlavonožce sú rýchli dravci s vysokou spotrebou kyslíka, preto sa u nich vyvinula takmer uzavretá cievna sústava s hlavným srdcom a dvoma žiabrovými srdcami.'
+            },
+            {
+                q: 'Čo sú to „ostie“ v srdci článkonožcov?',
+                options: [
+                    'Párové bočné otvory s chlopňami, ktorými sa hemolymfa nasáva z osrdcovníka späť do srdca',
+                    'Chlopne medzi ľavou predsieňou a ľavou komorou cicavcov',
+                    'Dýchacie otvory na povrchu bruška hmyzu (tie sa volajú stigmy)',
+                    'Kapiláry v žiabrach rýb'
+                ],
+                correct: 0,
+                explanation: 'Pri uvoľnení (diastole) rúrkovitého srdca článkonožcov sa otvoria bočné ostie a hemolymfa z telovej dutiny vteká dovnútra.'
+            },
+            {
+                q: 'Ktorý cievny kmeň vedie odkysličenú krv zo srdca rýb priamo do žiabier?',
+                options: [
+                    'Brušná aorta (aorta ventralis)',
+                    'Chrbtová aorta (aorta dorsalis)',
+                    'Pľúcna žila',
+                    'Horná dutá žila'
+                ],
+                correct: 0,
+                explanation: 'Komora rybieho srdca vytláča odkysličenú krv do brušnej aorty, ktorá sa rozvetvuje do žiabrových oblúkov; okysličená krv sa potom zbiera do chrbtovej aorty.'
+            },
+            {
+                q: 'Prečo majú ryby v telovom obehu výrazne nižší krvný tlak ako cicavce?',
+                options: [
+                    'Krv najprv prejde cez hustú sieť vlásočníc v žiabrach, čo spomalí jej tok a zníži tlak pred vstupom do tela',
+                    'Srdce rýb nemá svalovinu',
+                    'Ryby majú otvorenú cievnu sústavu',
+                    'Žiabre nasávajú krv podtlakom'
+                ],
+                correct: 0,
+                explanation: 'V jednoduchom krvnom obehu rýb musí krv prekonať odpor žiabrových kapilár ešte predtým, než pokračuje chrbtovou aortou do orgánov tela.'
+            },
+            {
+                q: 'Aký typ obehovej sústavy majú larvy obojživelníkov (žubrienky)?',
+                options: [
+                    'Podobný rybám: 1 predsieň, 1 komora, 1 krvný obeh a dýchanie žiabrami',
+                    'Štvordielne srdce a 2 krvné obehy',
+                    'Otvorenú sústavu s hemolymfou',
+                    'Trojdielne srdce bez žiabrových oblúkov'
+                ],
+                correct: 0,
+                explanation: 'Žubrienka žije vo vode a dýcha žiabrami, preto má obehovú sústavu usporiadanú rovnako ako ryby (1P + 1K, 1 obeh); počas metamorfózy sa prestavia na 2P + 1K.'
+            },
+            {
+                q: 'Odkiaľ priteká okysličená krv do ľavej predsiene dospelého skokana (obojživelníky)?',
+                options: [
+                    'Z pľúc (pľúcnymi žilami)',
+                    'Z celej zadnej časti tela',
+                    'Zo žiabier',
+                    'Z pravej predsiene'
+                ],
+                correct: 0,
+                explanation: 'Ľavá predsieň obojživelníkov prijíma okysličenú krv z pľúc, zatiaľ čo pravá predsieň prijíma krv z tela (vrátane krvi okysličenej v koži).'
+            },
+            {
+                q: 'Prečo sa v jedinej komore srdca žaby okysličená a odkysličená krv nezmieša úplne do homogénnej zmesi?',
+                options: [
+                    'Vnútorná stena komory je hubovitá (vytvára záhyby/trabekuly) a v tepnovom kmeni je špirálová riasa',
+                    'Žaba má v komore úplnú svalovú priehradku',
+                    'Okysličená a odkysličená krv majú rôznu hustotu a nikdy sa nestretnú',
+                    'Pravá predsieň sa sťahuje až o minútu neskôr ako ľavá'
+                ],
+                correct: 0,
+                explanation: 'Trabekulárna (hubovitá) stavba steny komory a špirálová riasa v conus arteriosus čiastočne usmerňujú prúdy krvi: najokysličenejšia krv smeruje do hlavy a mozgu.'
+            },
+            {
+                q: 'Čo je to Panizzov otvor (foramen Panizzae) u krokodílov?',
+                options: [
+                    'Spojenie medzi pravou a ľavou aortou tesne po ich výstupe zo srdca',
+                    'Otvor medzi pravou a ľavou predsieňou u cicavcov',
+                    'Žiabrová štrbina u žralokov',
+                    'Vstup hemolymfy do chrbtového srdca hmyzu'
+                ],
+                correct: 0,
+                explanation: 'Krokodíly majú 4-dielne srdce, no z pravej komory vychádza okrem pľúcnej tepny aj ľavá aorta. Pri výstupe zo srdca spája obe aorty Panizzov otvor (užitočné pri ponáraní).'
+            },
+            {
+                q: 'Ktorý oblúk aorty sa zachoval v evolúcii u VTÁKOV?',
+                options: [
+                    'Pravý oblúk aorty',
+                    'Ľavý oblúk aorty',
+                    'Oba oblúky aorty rovnocenne ako u plazov',
+                    'Vtáky nemajú aortu'
+                ],
+                correct: 0,
+                explanation: 'Z pôvodných párových oblúkov aorty plazov sa u vtákov zachoval iba PRAVÝ oblúk aorty, zatiaľ čo u cicavcov iba ĽAVÝ oblúk aorty.'
+            },
+            {
+                q: 'Ktorý oblúk aorty sa zachoval v evolúcii u CICAVCOV (vrátane človeka)?',
+                options: [
+                    'Ľavý oblúk aorty',
+                    'Pravý oblúk aorty',
+                    'Oba oblúky aorty spojené Panizzovým otvorom',
+                    'Žiadny, krv tečie priamo z ľavej komory do vlásočníc'
+                ],
+                correct: 0,
+                explanation: 'U cicavcov sa aorta stáča doľava (zachoval sa ľavý aortálny oblúk), na rozdiel od vtákov, ktoré majú pravý oblúk aorty.'
+            },
+            {
+                q: 'Aký je rozdiel medzi červenými krvinkami (erytrocytmi) vtákov a cicavcov?',
+                options: [
+                    'Vtáky majú oválne erytrocyty s jadrom; cicavce majú okrúhle bikonkávne erytrocyty BEZ jadra',
+                    'Vtáky nemajú červené krvinky; cicavce majú červené krvinky s dvoma jadrami',
+                    'Obe skupiny majú veľké bunky s jadrom',
+                    'Vtáky majú modrú krv s hemocyanínom'
+                ],
+                correct: 0,
+                explanation: 'Dospelé erytrocyty cicavcov strácajú jadro (zväčšuje sa tým plocha a objem pre hemoglobín). Všetky ostatné triedy stavovcov (vrátane vtákov) majú erytrocyty s jadrom.'
+            },
+            {
+                q: 'Ktoré cievy sa definujú ako TEPNY (artérie)?',
+                options: [
+                    'Všetky cievy, ktoré vedú krv SMEROM OD SRDCA (bez ohľadu na okysličenie krvi)',
+                    'Výlučne cievy, v ktorých prúdi okysličená krv',
+                    'Všetky cievy, ktoré vedú krv smerom do srdca',
+                    'Cievy s najtenšou stenou tvorenou len jednou vrstvou buniek'
+                ],
+                correct: 0,
+                explanation: 'Tepny vedú krv vždy zo srdca. Napríklad pľúcna tepna (truncus pulmonalis) vedie odkysličenú krv z pravej komory do pľúc!'
+            },
+            {
+                q: 'Ktoré cievy sa definujú ako ŽILY (vény)?',
+                options: [
+                    'Všetky cievy, ktoré vedú krv SMEROM DO SRDCA (často majú chlopne)',
+                    'Výlučne cievy s odkysličenou krvou',
+                    'Cievy vystupujúce z ľavej komory',
+                    'Cievy, v ktorých prebieha výmena plynov s tkanivami'
+                ],
+                correct: 0,
+                explanation: 'Žily privádzajú krv do predsiení srdca. Napríklad pľúcne žily (venae pulmonales) privádzajú OKYSLIČENÚ krv z pľúc do ľavej predsiene.'
+            },
+            {
+                q: 'Kde v cievnej sústave prebieha samotná výmena dýchacích plynov, živín a splodín medzi krvou a tkanivami?',
+                options: [
+                    'Vo vlásočniciach (kapilárach), ktorých stena je tvorená jedinou vrstvou endotelových buniek',
+                    'V aorte',
+                    'V horných a dolných dutých žilách',
+                    'V srdcových predsieňach'
+                ],
+                correct: 0,
+                explanation: 'Vlásočnice majú tenkú stenu (jednovrstvový endotel) a obrovský celkový prierez, vďaka čomu sa prúd krvi spomalí a prebehne difúzia látok.'
+            },
+            {
+                q: 'Ktorý oddiel ľudského (cicavčieho) srdca má najhrubšiu svalovú stenu (myokard) a prečo?',
+                options: [
+                    'Ľavá komora, pretože musí vytlačiť krv pod vysokým tlakom do celého veľkého (telového) obehu',
+                    'Pravá predsieň, pretože nasáva krv z celého tela',
+                    'Pravá komora, pretože pľúca kladú obrovský odpor',
+                    'Ľavá predsieň, pretože prijíma krv z aorty'
+                ],
+                correct: 0,
+                explanation: 'Stena ľavej komory je približne 3-krát hrubšia než stena pravej komory, aby dokázala vytvoriť tlak potrebný na prekrvenie celého tela.'
+            },
+            {
+                q: 'Ktoré skupiny stavovcov sú ektotermné (studenokrvné / poikilotermné) v dôsledku nedokonalého oddelenia alebo nižšieho okysličenia krvi?',
+                options: [
+                    'Ryby, obojživelníky a plazy',
+                    'Vtáky a cicavce',
+                    'Iba vtáky',
+                    'Ryby a cicavce'
+                ],
+                correct: 0,
+                explanation: 'Ryby (1 obeh), obojživelníky (zmiešaná krv) a plazy (neúplná priehradka) majú nižšiu intenzitu metabolizmu a ich telesná teplota závisí od okolia.'
+            },
+            {
+                q: 'Prečo majú vtáky v pomere k hmotnosti tela relatívne najväčšie srdce a najrýchlejší tep spomedzi všetkých stavovcov?',
+                options: [
+                    'Aktívny let vyžaduje extrémne vysoký prísun kyslíka a energie pre lietacie svaly',
+                    'Majú len trojdielne srdce',
+                    'Ich krv neobsahuje hemoglobín',
+                    'Majú otvorenú cievnu sústavu'
+                ],
+                correct: 0,
+                explanation: 'Let je energeticky najnáročnejší spôsob pohybu; vtáky majú štvordielne srdce s vysokým minútovým výdajom (napr. kolibrík má vyše 1000 úderov/min).'
+            },
+            {
+                q: 'Čo zabraňuje spätnému toku krvi z komôr späť do predsiení počas sťahu komôr (systoly)?',
+                options: [
+                    'Cípovité chlopne (dvojcípa/mitrálna vľavo a trojcípa vpravo)',
+                    'Polmesiačikovité chlopne na začiatku aorty',
+                    'Ostie v stene komory',
+                    'Srdcová priehradka (septum)'
+                ],
+                correct: 0,
+                explanation: 'Pri systole komôr sa uzavrú cípovité chlopne (medzi predsieňami a komorami) a otvoria sa polmesiačikovité chlopne do tepien.'
+            },
+            {
+                q: 'Aká je postupnosť fylogenetického vývoja počtu oddielov srdca u stavovcov (od najjednoduchšieho po najzložitejší)?',
+                options: [
+                    '1P + 1K (ryby) → 2P + 1K (obojživelníky) → 2P + 1K s neúplnou priehradkou (plazy) → 2P + 2K (vtáky a cicavce)',
+                    '2P + 2K (ryby) → 2P + 1K (plazy) → 1P + 1K (cicavce)',
+                    '1P + 2K (ryby) → 2P + 1K (vtáky) → 2P + 2K (obojživelníky)',
+                    'Rúrkovité srdce (ryby) → 1P + 1K (plazy) → 2P + 1K (cicavce)'
+                ],
+                correct: 0,
+                explanation: 'Evolúcia srdca stavovcov smerovala od dvojdielneho srdca s jedným obehom k štvordielnemu srdcu s dvoma úplne oddelenými obehmi.'
+            },
+            {
+                q: 'Ktoré stavovce ako prvé v evolúcii vytvorili DVA krvné obehy (malý pľúcny a veľký telový)?',
+                options: [
+                    'Obojživelníky (Amphibia)',
+                    'Drsnokožce (žraloky a raje)',
+                    'Kostnaté ryby',
+                    'Vtáky'
+                ],
+                correct: 0,
+                explanation: 'Prechodom na súš a vznikom pľúc sa u obojživelníkov vytvoril malý (pľúcny) krvný obeh popri veľkom (telovom) krvnom obehu.'
+            },
+            {
+                q: 'Čo je to „žilový splav“ (sinus venosus) v srdci rýb a obojživelníkov?',
+                options: [
+                    'Tenkostenný oddiel pred predsieňou, do ktorého sa zbiera odkysličená krv zo žíl tela',
+                    'Výstupná tepna vedúca krv do mozgu',
+                    'Priehradka medzi pravou a ľavou komorou',
+                    'Lymfatická uzlina v žiabrach'
+                ],
+                correct: 0,
+                explanation: 'Srdce rýb tvorí žilový splav, 1 predsieň, 1 komora a tepnový násadec. U cicavcov žilový splav zanikol (stal sa súčasťou pravej predsiene a SA uzla).'
+            },
+            {
+                q: 'Ako sa nazýva sústava ciev, ktorá u stavovcov zbiera prebytočný tkanivový mok a vracia ho späť do krvného obehu?',
+                options: [
+                    'Miazgová (lymfatická) sústava',
+                    'Gastrovaskulárna sústava',
+                    'Tracheálna sústava',
+                    'Vrátnicový obeh pečene'
+                ],
+                correct: 0,
+                explanation: 'Miazgová (lymfatická) sústava dopĺňa uzavretú krvnú sústavu stavovcov, odvádza tkanivový mok a zúčastňuje sa imunitnej obrany.'
+            },
+            {
+                q: 'Čím sa vyznačuje vrátnicový obeh (napr. pečeňový vrátnicový obeh stavovcov)?',
+                options: [
+                    'Žila sa opätovne rozvetvuje na vlásočnice v druhom orgáne (pečeni) skôr, než sa krv vráti do srdca',
+                    'Tepna ústi priamo do pravej predsiene',
+                    'Krv v ňom tečie bez účasti srdca',
+                    'Vyskytuje sa len u hmyzu a pavúkovcov'
+                ],
+                correct: 0,
+                explanation: 'Vrátnicová žila (vena portae) odvádza krv bohatú na vstrebané živiny z čreva priamo do siete vlásočníc v pečeni.'
+            },
+            {
+                q: 'Ktoré tvrdenie o otvorenej cievnej sústave je PRAVDIVÉ?',
+                options: [
+                    'Hemolymfa opúšťa cievy, voľne obmýva orgány v telovej dutine a má nízky tlak i pomalý prietok',
+                    'Krv nikdy neopúšťa cievy a prúdi pod veľmi vysokým tlakom',
+                    'Vyskytuje sa u všetkých stavovcov okrem rýb',
+                    'Je evolučne dokonalejšia ako zatvorená cievna sústava'
+                ],
+                correct: 0,
+                explanation: 'Otvorená cievna sústava (mäkkýše, článkonožce) pracuje s nízkym tlakom a pomalším prúdením hemolymfy, čo stačí menším organizmom alebo hmyzu (kde O₂ vedú vzdušnice).'
+            },
+            {
+                q: 'Prečo dvojdyšné ryby (Dipnoi, napr. bahník) predstavujú dôležitý evolučný medzičlánok?',
+                options: [
+                    'Popri žiabrach dýchajú aj pľúcnymi vakmi a v predsieni aj komore sa u nich začína tvoriť čiastočná priehradka',
+                    'Majú štvordielne srdce ako cicavce',
+                    'Nemajú žiabre ani cievy',
+                    'Majú otvorenú cievnu sústavu'
+                ],
+                correct: 0,
+                explanation: 'Dvojdyšné ryby ukazujú, ako sa pri prechode na pľúcne dýchanie začala predsieň rozdeľovať na pravú (odkysličenú) a ľavú (okysličenú) časť.'
+            },
+            {
+                q: 'Akú farbu má krv väčšiny stavovcov a čo ju spôsobuje?',
+                options: [
+                    'Červenú – vďaka dýchaciemu farbivu hemoglobínu s atómom železa (Fe²⁺)',
+                    'Modrú – vďaka hemocyanínu s meďou',
+                    'Zelenú – vďaka chlorokruorínu',
+                    'Bezfarebnú – neobsahuje žiadne farbivá'
+                ],
+                correct: 0,
+                explanation: 'Hemoglobín obsahuje hémovú skupinu so železom, ktorá po naviazaní kyslíka (oxyhemoglobín) sfarbuje krv jasne načerveno.'
+            },
+            {
+                q: 'Ktorá z nasledujúcich dvojíc „živočích – typ srdca“ je priradená SPRÁVNE?',
+                options: [
+                    'Sokol sťahovavý – 2 predsiene + 2 komory (štvordielne srdce)',
+                    'Kapor obyčajný – 2 predsiene + 1 komora',
+                    'Skokan zelený – 1 predsieň + 1 komora',
+                    'Včela medonosná – 2 predsiene + 2 komory'
+                ],
+                correct: 0,
+                explanation: 'Sokol (vták) má 2P + 2K; kapor (ryba) má 1P + 1K; skokan (obojživelník) má 2P + 1K; včela (hmyz) má rúrkovité chrbtové srdce.'
+            }
+        ];
+
+        let quizLength = 8;
+        let activeQuizQuestions = [];
+        let userQuizHistory = [];
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        // Fisher-Yates algoritmus pre náhodné premiešanie poľa
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Pripraví 8 náhodných otázok z banky 40 otázok aj s premiešanými možnosťami
+        function buildShuffledQuiz() {
+            const shuffledBank = shuffleArray(questionBank).slice(0, quizLength);
+            activeQuizQuestions = shuffledBank.map(item => {
+                const indexedOptions = item.options.map((text, idx) => ({
+                    text,
+                    isCorrect: idx === item.correct
+                }));
+                const shuffledOptions = shuffleArray(indexedOptions);
+                return {
+                    q: item.q,
+                    options: shuffledOptions.map(o => o.text),
+                    correct: shuffledOptions.findIndex(o => o.isCorrect),
+                    explanation: item.explanation
+                };
+            });
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const total = activeQuizQuestions.length;
+            const item = activeQuizQuestions[currentQuizIdx];
+
+            document.getElementById('quiz-progress-text').textContent = `Otázka ${currentQuizIdx + 1} z ${total}`;
+            document.getElementById('quiz-score-badge').textContent = `Skóre: ${quizScore} / ${total}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIdx + 1) / total) * 100}%`;
+            document.getElementById('quiz-question').textContent = `${currentQuizIdx + 1}. ${item.q}`;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = item.options.map((opt, i) => `
+                <button onclick="answerQuiz(${i})"
+                    class="quiz-option-btn w-full text-left p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-sm sm:text-base font-medium text-slate-200 transition-all duration-150 flex items-center gap-3.5">
+                    <span class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-300 shrink-0">
+                        ${String.fromCharCode(65 + i)}
+                    </span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+
+            const exp = document.getElementById('quiz-explanation');
+            exp.classList.add('hidden');
+            exp.innerHTML = '';
+
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+        }
+
+        function answerQuiz(selectedIdx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const total = activeQuizQuestions.length;
+            const item = activeQuizQuestions[currentQuizIdx];
+            const allBtns = document.querySelectorAll('.quiz-option-btn');
+
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === item.correct) {
+                    btn.classList.remove('bg-slate-900/80', 'border-slate-700/80', 'text-slate-200');
+                    btn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-emerald-200');
+                } else if (idx === selectedIdx && selectedIdx !== item.correct) {
+                    btn.classList.remove('bg-slate-900/80', 'border-slate-700/80', 'text-slate-200');
+                    btn.classList.add('bg-rose-500/20', 'border-rose-500', 'text-rose-200');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const isRight = selectedIdx === item.correct;
+            if (isRight) {
+                quizScore++;
+                document.getElementById('quiz-score-badge').textContent = `Skóre: ${quizScore} / ${total}`;
+            }
+
+            userQuizHistory.push({
+                q: item.q,
+                userAnswer: item.options[selectedIdx],
+                correctAnswer: item.options[item.correct],
+                isRight
+            });
+
+            const exp = document.getElementById('quiz-explanation');
+            exp.innerHTML = isRight
+                ? `<span class="text-emerald-400 font-bold">✓ Správne!</span> ${item.explanation}`
+                : `<span class="text-rose-400 font-bold">✕ Nesprávne.</span> ${item.explanation}`;
+            exp.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.textContent = currentQuizIdx < total - 1 ? 'Ďalšia otázka →' : 'Zobraziť výsledok 🏆';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            if (currentQuizIdx < activeQuizQuestions.length - 1) {
+                currentQuizIdx++;
+                renderQuizQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function showQuizResults() {
+            document.getElementById('quiz-card').classList.add('hidden');
+            const resCard = document.getElementById('quiz-result-card');
+            resCard.classList.remove('hidden');
+
+            const total = activeQuizQuestions.length;
+            const percent = Math.round((quizScore / total) * 100);
+            const pointsOutOfTen = Math.round((quizScore / total) * 10);
+
+            document.getElementById('quiz-result-score').textContent = `Správne odpovede: ${quizScore} z ${total} (${percent} %)`;
+            document.getElementById('quiz-grade-badge').textContent = `Hodnotenie: ${pointsOutOfTen} / 10 bodov`;
+
+            let emoji = '🎓';
+            let msg = '';
+            if (percent === 100) {
+                emoji = '🏆';
+                msg = 'Famózne! Ovládaš fylogenézu obehovej sústavy na plný počet bodov bez jedinej chyby.';
+            } else if (percent >= 75) {
+                emoji = '👏';
+                msg = 'Veľmi dobrý výsledok! Máš výborný prehľad vo vývoji srdca stavovcov aj bezstavovcov.';
+            } else {
+                emoji = '📚';
+                msg = 'Dobrý pokus! Prejdi si ešte raz záložku Fylogenéza a skús znova zamiešať otázky.';
+            }
+            document.getElementById('quiz-result-emoji').textContent = emoji;
+            document.getElementById('quiz-result-message').textContent = msg;
+
+            // Vykreslenie zhrnutia otázok
+            const reviewList = document.getElementById('quiz-review-list');
+            reviewList.innerHTML = userQuizHistory.map((entry, idx) => `
+                <div class="p-3 rounded-2xl border text-xs sm:text-sm ${
+                    entry.isRight
+                        ? 'bg-emerald-500/10 border-emerald-500/25 text-slate-200'
+                        : 'bg-rose-500/10 border-rose-500/25 text-slate-200'
+                }">
+                    <div class="font-semibold text-white mb-1">${idx + 1}. ${entry.q}</div>
+                    <div class="${entry.isRight ? 'text-emerald-300' : 'text-rose-300'}">
+                        ${entry.isRight ? '✓ Tvoja odpoveď:' : '✕ Tvoja odpoveď:'} ${entry.userAnswer}
+                    </div>
+                    ${!entry.isRight ? `<div class="text-emerald-300 mt-0.5">✓ Správna odpoveď: ${entry.correctAnswer}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function restartQuiz() {
+            currentQuizIdx = 0;
+            quizScore = 0;
+            userQuizHistory = [];
+            buildShuffledQuiz();
+            document.getElementById('quiz-result-card').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        // -------------------------------------------------------------------------
+        // 3. PREPÍNANIE HLAVNÝCH ZÁLOŽIEK (FYLOGENÉZA / RÝCHLY KVÍZ)
+        // -------------------------------------------------------------------------
+        function switchTab(tabName) {
+            const tabs = ['guide', 'quiz'];
+            tabs.forEach(t => {
+                const sec = document.getElementById(`section-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabName) {
+                    sec.classList.remove('hidden');
+                    btn.className = 'tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 bg-gradient-to-r from-rose-500 to-red-600 text-white shadow-md shadow-rose-500/20';
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = 'tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/70';
+                }
+            });
+        }
+
+        // Inicializácia po načítaní stránky
+        window.onload = function () {
+            selectStage(0);
+            restartQuiz();
+        };
+    </script>
+</body>
+</html>
